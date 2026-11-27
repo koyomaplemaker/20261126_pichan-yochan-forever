@@ -445,8 +445,12 @@ export class UI {
   placeZoomButton() {
     const board = document.querySelector('.puzzle-board');
     const b = $('zoom-open');
+    if (!board.offsetParent) return; // パズルが非表示のときは置かない（表示されると ResizeObserver がまた呼ぶ）
     const overlap = 14;
-    b.style.left = `${board.offsetLeft + board.offsetWidth - overlap}px`;
+    // 右へはみ出してパズル画面の幅を越えると、PCでは横スクロールバーが出て画像枠が縮み、
+    // ボタンが戻ってバーが消え…を毎フレーム繰り返して画面が揺れる。そのため、画面の右端を越えない位置で止める。
+    const right = board.offsetParent.clientWidth - b.offsetWidth;
+    b.style.left = `${Math.min(board.offsetLeft + board.offsetWidth - overlap, right)}px`;
     b.style.top = `${board.offsetTop + board.offsetHeight - overlap}px`;
   }
 
