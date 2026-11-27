@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" preserveAspectRatio="xMidYMax slice">
+  <!-- 会話・音楽シーンの背景：淡い色の部屋。キャラが立つ中央下は物を置かず空けている。
+       枠の縦横比が違っても、下端をそろえて左右を切り取って表示する（slice）。 -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf4ea"/>
+      <stop offset="1" stop-color="#f9ebde"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eed8c3"/>
+      <stop offset="1" stop-color="#e6cbb2"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dcebf2"/>
+      <stop offset="1" stop-color="#f3f1ea"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.25" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#fffaf2" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fffaf2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 壁と床 -->
+  <rect width="600" height="500" fill="url(#wall)"/>
+  <rect y="355" width="600" height="145" fill="url(#floor)"/>
+  <rect y="345" width="600" height="12" fill="#f3e2d1"/>
+  <g stroke="#e2c6ab" stroke-width="1.2" opacity=".7">
+    <line x1="0" y1="392" x2="600" y2="392"/>
+    <line x1="0" y1="438" x2="600" y2="438"/>
+    <line x1="120" y1="357" x2="105" y2="392"/>
+    <line x1="330" y1="392" x2="320" y2="438"/>
+    <line x1="470" y1="357" x2="480" y2="392"/>
+    <line x1="200" y1="438" x2="190" y2="500"/>
+    <line x1="540" y1="438" x2="555" y2="500"/>
+  </g>
+
+  <!-- 窓（左） -->
+  <g transform="translate(40 70)">
+    <rect x="-6" y="-6" width="152" height="182" rx="6" fill="#f6e6d6"/>
+    <rect width="140" height="170" rx="3" fill="url(#sky)"/>
+    <ellipse cx="45" cy="55" rx="26" ry="10" fill="#fff" opacity=".8"/>
+    <ellipse cx="62" cy="50" rx="18" ry="9" fill="#fff" opacity=".8"/>
+    <ellipse cx="105" cy="105" rx="20" ry="7" fill="#fff" opacity=".7"/>
+    <path d="M70 0V170M0 85H140" stroke="#f6e6d6" stroke-width="6"/>
+    <rect x="-14" y="172" width="168" height="8" rx="3" fill="#efdccb"/>
+    <!-- カーテン -->
+    <path d="M-22 -14 C-10 60 -18 120 -4 190 L-30 190 L-30 -14Z" fill="#f6d9d6"/>
+    <path d="M162 -14 C150 60 158 120 144 190 L170 190 L170 -14Z" fill="#f6d9d6"/>
+    <rect x="-34" y="-20" width="208" height="7" rx="3.5" fill="#e3c3ae"/>
+    <!-- 窓辺の小さな鉢 -->
+    <rect x="104" y="150" width="20" height="22" rx="3" fill="#eab8a8"/>
+    <path d="M114 150c-10-14-4-24 0-28c4 4 10 14 0 28zM114 150c-14-6-16-14-14-18c6 0 12 6 14 18zM114 150c14-6 16-14 14-18c-6 0-12 6-14 18z" fill="#b9d3b0"/>
+  </g>
+  <rect width="600" height="500" fill="url(#light)"/>
+
+  <!-- 誕生日の小旗（控えめ） -->
+  <path d="M200 40 Q300 78 400 40" fill="none" stroke="#e6cdb9" stroke-width="1.5"/>
+  <g opacity=".75">
+    <path d="M214 46 l14 4 -9 14z" fill="#f4c9c6"/>
+    <path d="M240 54 l14 3 -8 15z" fill="#f3e0b5"/>
+    <path d="M267 59 l14 1 -6 15z" fill="#cfe1d3"/>
+    <path d="M294 61 l14 0 -7 15z" fill="#f4c9c6"/>
+    <path d="M321 59 l14 -1 -8 15z" fill="#d8e3ef"/>
+    <path d="M347 54 l14 -3 -6 15z" fill="#f3e0b5"/>
+    <path d="M373 46 l13 -4 -4 15z" fill="#cfe1d3"/>
+  </g>
+
+  <!-- 額縁（右上） -->
+  <g transform="translate(455 80)">
+    <rect width="78" height="60" rx="3" fill="#ecd8c4"/>
+    <rect x="7" y="7" width="64" height="46" fill="#fbf6ef"/>
+    <path d="M12 48 L30 28 L42 40 L52 32 L66 48Z" fill="#d9e6d6"/>
+    <circle cx="56" cy="19" r="5" fill="#f6dcc0"/>
+  </g>
+
+  <!-- 棚（右） -->
+  <g transform="translate(445 200)">
+    <rect width="120" height="150" rx="4" fill="#ecd6c0"/>
+    <rect x="8" y="8" width="104" height="62" fill="#f5e6d7"/>
+    <rect x="8" y="80" width="104" height="62" fill="#f5e6d7"/>
+    <g>
+      <rect x="16" y="26" width="10" height="44" rx="1.5" fill="#e9b9b0"/>
+      <rect x="28" y="20" width="9" height="50" rx="1.5" fill="#cbdccf"/>
+      <rect x="39" y="30" width="11" height="40" rx="1.5" fill="#f0dcae"/>
+      <rect x="52" y="24" width="8" height="46" rx="1.5" fill="#d6e0ec"/>
+      <rect x="66" y="40" width="7" height="30" rx="1.5" fill="#e9b9b0" transform="rotate(-14 69 70)"/>
+    </g>
+    <ellipse cx="92" cy="66" rx="11" ry="4" fill="#e3c9b3"/>
+    <rect x="84" y="46" width="16" height="20" rx="3" fill="#f7efe6"/>
+    <rect x="18" y="112" width="34" height="30" rx="3" fill="#efd3c5"/>
+    <rect x="22" y="104" width="26" height="9" rx="2" fill="#f5e0d6"/>
+    <circle cx="86" cy="124" r="14" fill="#f3e4c8"/>
+    <circle cx="86" cy="124" r="8" fill="#f9f1e3"/>
+  </g>
+
+  <!-- 観葉植物（左下） -->
+  <g transform="translate(30 255)">
+    <path d="M38 95 C10 70 8 40 20 20 C28 45 34 60 40 90Z" fill="#c4d8bb"/>
+    <path d="M42 95 C40 60 46 30 62 8 C64 40 56 70 46 95Z" fill="#b3cda9"/>
+    <path d="M44 95 C60 70 78 58 92 54 C84 74 66 88 48 98Z" fill="#c4d8bb"/>
+    <path d="M38 96 C22 84 4 80 -8 82 C4 96 24 100 40 100Z" fill="#b3cda9"/>
+    <path d="M18 95 h50 l-7 44 h-36z" fill="#eac2b0"/>
+    <rect x="14" y="90" width="58" height="9" rx="3" fill="#f0d0c0"/>
+  </g>
+
+  <!-- ラグ（中央下。キャラの足元） -->
+  <ellipse cx="300" cy="455" rx="190" ry="34" fill="#f6dfd8" opacity=".8"/>
+  <ellipse cx="300" cy="455" rx="168" ry="26" fill="none" stroke="#f0cfc6" stroke-width="2" stroke-dasharray="6 7" opacity=".9"/>
+</svg>

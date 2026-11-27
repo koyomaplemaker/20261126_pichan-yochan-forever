@@ -1,0 +1,78 @@
+/* =========================================================
+   見た目の味付け（テーマ）
+   style.css のワイヤーフレームの上に、色・角丸・影だけを重ねる。大きさと位置は変えない。
+   ・やめるとき：index.html の <link rel="stylesheet" href="css/theme.css"> の1行を消す。
+   ・色を変えるとき：下の :root の値を書き換える。
+   ========================================================= */
+:root {
+  --paper: #fffaf4;          /* ゲーム枠の地の色 */
+  --ink: #4b3f39;            /* 文字の色 */
+  --sub: #8c7b70;            /* 補足の文字の色 */
+  --line: #ecdccd;           /* 枠線の色 */
+  --tint: #e9868c;           /* 差し色（主なボタン・選択中・話者名） */
+  --tint-dark: #c9606a;      /* 差し色の濃い方（押したとき・フォーカス・判定文） */
+  --tint-soft: #fdecea;      /* 差し色の薄い方（選択中の候補の背景など） */
+  --shadow: 0 4px 14px rgba(150, 100, 70, .12);
+  --accent: var(--tint);
+}
+
+/* 全体：外側の帯を淡い色にし、丸みのある書体を使う（入っていない端末では標準の書体） */
+html, body { background: #efe2d4; }
+body {
+  color: var(--ink);
+  font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "M PLUS Rounded 1c", "Yu Gothic UI", system-ui, sans-serif;
+}
+.slot-content { color: #c9b5a3; }
+#frame { background: var(--paper); border: 0; box-shadow: 0 0 40px rgba(120, 80, 50, .18); }
+@media (min-width: 600px) { #frame { border-radius: 18px; } }
+
+/* ボタン：白地に淡い枠。進むためのボタンだけ差し色で塗る */
+.bar-btn, .btn, .choice, .page-dot {
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 12px;
+}
+.btn:hover, .choice:hover, .bar-btn:hover, .piece-option:hover { background: #fff4ee; }
+.btn:active, .choice:active, .bar-btn:active, .piece-option:active { background: #fde6dc; }
+.story-next, #piece-confirm, #puzzle-continue, .prompt .btn[type="submit"], .title .btn:first-of-type, .party-next {
+  color: #fff; background: var(--tint); border-color: var(--tint);
+}
+.story-next:hover, #piece-confirm:hover:not(:disabled), #puzzle-continue:hover, .prompt .btn[type="submit"]:hover, .title .btn:first-of-type:hover, .party-next:hover { background: var(--tint-dark); }
+.download-link { color: var(--tint-dark); border-color: var(--tint); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--tint-dark); outline-offset: -4px; }
+.prompt label input:focus { outline: 2px solid var(--tint); outline-offset: 0; border-color: var(--tint); }
+
+/* 会話・音楽：背景の線画を淡くし、セリフ欄をカードにする */
+#frame:is([data-mode="story"], [data-mode="password"], [data-mode="music"]) .stage { background: linear-gradient(#fff6ec, #fdeee6); }
+#bg { opacity: .8; } /* 背景をわずかに淡くして、キャラとセリフを目立たせる。1 で元の濃さ */
+#frame:is([data-mode="story"], [data-mode="password"], [data-mode="music"]) .textbox {
+  background: #fff; border-color: var(--line); border-radius: 16px; box-shadow: var(--shadow);
+}
+.speaker { color: var(--tint-dark); }
+.story-progress, #music-status { color: var(--sub); }
+.singer { border-radius: 16px; box-shadow: var(--shadow); }
+
+/* パズル */
+.puzzle-board { border-color: var(--line); border-radius: 14px; }
+.piece-tray { background: #fff; border-color: var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+#puzzle-instruction { border-color: var(--line); font-weight: 600; }
+#puzzle-instruction.is-miss { color: var(--tint-dark); } /* 「あれ？違う？」 */
+.zoom-open { border-color: var(--line); }
+.zoom-open svg { stroke: var(--tint-dark); }
+#puzzle-hole { background: #fff7f4; color: #e3a19c; border-color: #efbdb7; }
+#piece-preview-empty { color: var(--sub); }
+.piece-art { border-color: var(--line); }
+.piece-option { color: var(--sub); border-radius: 10px; }
+.piece-option.selected-piece { border-color: var(--tint); background: var(--tint-soft); }
+.piece-option.correct { border-color: var(--tint); }
+
+/* タイトル・ポップアップ・お知らせ */
+.title { background: radial-gradient(circle at 50% 40%, #fff, #fbe7de); color: var(--ink); }
+.title h1 { letter-spacing: .06em; }
+.title .note { color: var(--sub); }
+.modal { background: rgba(70, 45, 35, .45); }
+.panel { background: var(--paper); color: var(--ink); border: 0; border-radius: 16px; box-shadow: 0 10px 30px rgba(70, 45, 35, .25); }
+.prompt label input { border-color: var(--line); border-radius: 10px; }
+#password-error, .entry-error { color: var(--tint-dark); }
+.toast { background: rgba(75, 63, 57, .92); border: 0; }
+
+/* お祝いの演出（くす玉・クラッカー）：後ろを覆う色を地の色に合わせる。くす玉などの色は style.css の --party-* */
+.party { background: rgba(255, 248, 240, .95); }
