@@ -260,6 +260,7 @@ button:focus-visible { outline: 3px solid #222; outline-offset: -4px; }
 .piece-puzzle {
   min-height: 0; padding: 4cqw 3cqw; display: flex; flex-direction: column;
   gap: 3cqw; overflow-y: auto;
+  overflow-x: hidden; /* 横スクロールバーが出ると画像枠の高さが変わり、虫めがねの位置と押し合って揺れるため出さない */
 }
 /* 候補まで1画面に入るよう、残りの高さに合わせて縦横比を保ったまま拡縮する（幅は最大で枠いっぱい）。
    枠と画像の比率が常に同じなので、ホットスポットの%も絵とずれない */
