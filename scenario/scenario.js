@@ -50,8 +50,8 @@ export default {
   // EXIF / IPTC / XMPなどファイル内部のメタデータも元ファイルのまま保持します。
   // OSのファイルプロパティだけに記録された情報は画像に含まれない場合があります。
   rewardDownload: {
-    url: 'assets/img/metadata_wo_yome.jpg',
-    filename: 'metadata_wo_yome.jpg', // 保存時の名前。元の画像形式と拡張子を合わせます。
+    url: 'assets/img/pass_ぴよぴよちゃんちゃんばーすでー.jpg',
+    filename: 'pass_ぴよぴよちゃんちゃんばーすでー.jpg', // 保存時の名前。元の画像形式と拡張子を合わせます。
     label: '完成画像をダウンロード',
   },
   // 元の脱出ゲーム用。今回のカスタマイズでは、この2つは空のままでOKです。
