@@ -207,6 +207,10 @@ body {
 .entry-gate label { font-size: .85em; }
 .entry-gate .btn { width: 100%; min-height: 44px; }
 .entry-error { width: 100%; height: 1.5em; margin: 0; font-size: .85em; text-align: center; color: #8b1b1b; }
+/* 正解したとき：入力欄が差し色になって、小さく弾む（紙吹雪は .confetti を使う） */
+.entry-gate.is-unlocked input { border-color: var(--accent); animation: entry-ok .35s cubic-bezier(.3, .7, .3, 1.4); }
+@keyframes entry-ok { 40% { transform: scale(1.04); } }
+.party-confetti.entry-pop { z-index: 75; } /* タイトル画面（z-index 70）の上で舞う */
 
 .toast {
   position: absolute; left: 50%; top: 14cqw; z-index: 80; transform: translateX(-50%);
