@@ -37,55 +37,34 @@ const round1 = (n) => Math.round(n * 10) / 10;
 const clamp = (n) => Math.max(0, Math.min(100, n));
 const rand = (min, max) => min + Math.random() * (max - min);
 
-// ===== お祝いの演出の絵（色は style.css の --party-* で変える） =====
-// くす玉の左半分。右半分は同じ絵を左右反転して使う。x=50 の縦線が割れ目。
-const KUSUDAMA_HALF = `<svg viewBox="0 0 50 100" aria-hidden="true">
-  <path class="kb-shell" d="M50,0 A50,50 0 0 0 50,100 Z"/>
-  <path class="kb-shade" d="M50,100 A50,50 0 0 1 4.2,70 Q24,90 50,90 Z"/>
-  <path class="kb-band" d="M3.4,32 Q24,41 50,41 M2,64 Q24,73 50,73"/>
-  <circle class="kb-dot" cx="14" cy="50" r="2.4"/><circle class="kb-dot" cx="28" cy="55" r="2.8"/>
-  <circle class="kb-dot" cx="41" cy="58" r="2.1"/><circle class="kb-dot" cx="30" cy="22" r="2"/>
-  <path class="kb-shine" d="M13,26 Q19,14 31,8"/>
-  <path class="kb-rim" d="M49,1 V99"/>
-</svg>`;
-// クラッカー。口（楕円）が上、とがった先が下の向きで描き、CSS で傾ける。
-const crackerSvg = (side) => `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <defs><clipPath id="cracker-cone-${side}"><path d="M22,26 L78,26 L53,94 Q50,99 47,94 Z"/></clipPath></defs>
-  <path class="cr-cone" d="M22,26 L78,26 L53,94 Q50,99 47,94 Z"/>
-  <path class="cr-stripe" clip-path="url(#cracker-cone-${side})" d="M10,50 L90,30 M10,70 L90,50 M10,90 L90,70"/>
-  <ellipse class="cr-rim" cx="50" cy="26" rx="28" ry="7"/>
-  <ellipse class="cr-hole" cx="50" cy="26" rx="23" ry="4.6"/>
-</svg>`;
-/**
- * クラッカーの「パン！」。音声ファイルは使わず、ブラウザの中で作る。
- * 高い「パシッ」（雑音を短く鳴らす）と、低い「ドン」（下がっていく音）を重ねる。音量は js/config.js の popVolume。
- */
-function popSound(ctx, volume) {
-  const t = ctx.currentTime;
-  const len = Math.floor(ctx.sampleRate * 0.3);
-  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 4;
-  const noise = ctx.createBufferSource();
-  noise.buffer = buffer;
-  const high = ctx.createBiquadFilter();
-  high.type = 'highpass';
-  high.frequency.value = 900;
-  const noiseGain = ctx.createGain();
-  noiseGain.gain.setValueAtTime(volume, t);
-  noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-  noise.connect(high).connect(noiseGain).connect(ctx.destination);
-  const thump = ctx.createOscillator();
-  thump.frequency.setValueAtTime(180, t);
-  thump.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-  const thumpGain = ctx.createGain();
-  thumpGain.gain.setValueAtTime(volume * 0.8, t);
-  thumpGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-  thump.connect(thumpGain).connect(ctx.destination);
-  noise.start(t);
-  thump.start(t);
-  thump.stop(t + 0.16);
+// ===== お祝いの演出の絵（assets/img/party/ の SVG） =====
+// 同じ名前のファイルで上書きすれば、自分で描いた絵に差し替えられる（大きさ・向きの決まりは README の「お祝いの演出の絵」）。
+// 絵柄は元の絵（ふたりのイラスト）に合わせている：物（くす玉・クラッカー）は焦げ茶の線あり、散らばるもの（紙吹雪・紙テープ）は線なし。
+const PARTY_ART = {
+  kusudamaLeft: 'assets/img/party/kusudama-left.svg',   // くす玉の左半分（ピンク）。縦横 1:2、右の端が割れ目
+  kusudamaRight: 'assets/img/party/kusudama-right.svg', // くす玉の右半分（オレンジ）。縦横 1:2、左の端が割れ目
+  cracker: 'assets/img/party/cracker.svg',              // クラッカー。正方形、口が上・先が下。右のクラッカーは左右反転して使う
+  // 紙吹雪。[ファイル, 出やすさ, 大きさ（枠の幅の%）]。出やすさを大きくするほど、たくさん出る
+  confetti: [
+    ['assets/img/party/confetti-paw-pink.svg', 4, 3.6],
+    ['assets/img/party/confetti-paw-orange.svg', 4, 3.6],
+    ['assets/img/party/confetti-paw-grey.svg', 2, 3.6],
+    ['assets/img/party/confetti-heart-coral.svg', 4, 3],
+    ['assets/img/party/confetti-heart-pink.svg', 4, 3],
+    ['assets/img/party/confetti-dot-lavender.svg', 1, 2.2],
+    ['assets/img/party/confetti-strip-orange.svg', 1, 2.4],
+  ],
+  // 紙テープ。縦長、下の端が根元（クラッカーの口に合わせる）
+  streamers: ['assets/img/party/streamer-1.svg', 'assets/img/party/streamer-2.svg', 'assets/img/party/streamer-3.svg'],
+};
+const CONFETTI_TOTAL = PARTY_ART.confetti.reduce((sum, [, weight]) => sum + weight, 0);
+/** 出やすさに合わせて、紙吹雪の絵を1つ選ぶ */
+function pickConfetti() {
+  let r = Math.random() * CONFETTI_TOTAL;
+  for (const item of PARTY_ART.confetti) if ((r -= item[1]) < 0) return item;
+  return PARTY_ART.confetti[0];
 }
+const partyImg = (src, className = '') => el('img', { src, alt: '', className, draggable: false, decoding: 'async' });
 /** 短い音を1つ鳴らす（効果音の部品）。freq から endFreq へ音の高さを動かし、dur 秒で消える */
 function tone(ctx, { type = 'sine', freq, endFreq = freq, at = 0, dur, gain }) {
   const t = ctx.currentTime + at;
@@ -118,8 +97,30 @@ function sparkleSound(ctx, volume) {
   }
   tone(ctx, { freq: 4186, at: 0.98, dur: 0.9, gain: volume * 0.1 }); // 最後に余韻を1つ
 }
-// 紙テープ。根元（下の端）をクラッカーの口に合わせる。
-const STREAMER = '<svg viewBox="0 0 12 128" preserveAspectRatio="none" aria-hidden="true"><path d="M6,128 C0,118 12,108 6,98 S0,78 6,68 S12,48 6,38 S0,18 6,8"/></svg>';
+/**
+ * クラッカーを大砲のように撃つ「バコン！」。音声ファイルは使わず、ブラウザの中で作る。音量は js/config.js の popVolume。
+ * 低い「ドン」を長めに鳴らし、こもった破裂音（雑音を低めで切る）を重ねる。
+ */
+function cannonSound(ctx, volume) {
+  const t = ctx.currentTime;
+  const len = Math.floor(ctx.sampleRate * 0.45);
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const band = ctx.createBiquadFilter();
+  band.type = 'lowpass';
+  band.frequency.setValueAtTime(2600, t);
+  band.frequency.exponentialRampToValueAtTime(300, t + 0.35);
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(volume * 0.9, t);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+  noise.connect(band).connect(noiseGain).connect(ctx.destination);
+  noise.start(t);
+  tone(ctx, { freq: 140, endFreq: 38, dur: 0.32, gain: volume }); // 「ドン」
+  tone(ctx, { type: 'triangle', freq: 420, endFreq: 160, dur: 0.08, gain: volume * 0.5 }); // 立ち上がりの「バ」
+}
 
 export class UI {
   constructor(config) {
@@ -620,10 +621,10 @@ export class UI {
 
   // ===== お祝いの演出（scenario.js の { celebrate: '垂れ幕の文字', label: 'ボタンの文字' }） =====
   /**
-   * ①くす玉が下りてきて揺れる → ②割れて垂れ幕（text・縦書き）が下り、紙吹雪がこぼれる
-   * → ③左右のクラッカーが鳴って紙吹雪と紙テープが飛ぶ → ④ボタン（label）が出る。
+   * ①くす玉が下りてきて揺れる → ②割れて垂れ幕（text・縦書き）が下り、紙吹雪がどっとこぼれる
+   * → ③左右のクラッカーを大砲のように交互に撃ち（VOLLEYS）、最後は左右同時 → ④ボタン（label）が出る。
    * ボタンを押すまで待ち、押したら演出を薄く消しながら次のアクション（go など）へ進む。
-   * 動きを減らす設定では、割れたあとの姿とボタンをすぐに出す（紙吹雪は出さない）。
+   * 動きを減らす設定では、割れたあとの姿とボタンをすぐに出す（紙吹雪と音は出さない）。
    */
   async celebrate(text, label) {
     const motion = !reducedMotion();
@@ -634,18 +635,19 @@ export class UI {
     const banner = el('div', { className: 'party-banner', textContent: text });
     // 垂れ幕の文字の大きさは、いちばん長い列の文字数で決める（長い文でも枠に収まるように）
     banner.style.setProperty('--n', Math.max(1, ...String(text).split('\n').map((line) => Array.from(line).length)));
-    const half = (side) => el('div', { className: `kusudama-half is-${side}`, innerHTML: KUSUDAMA_HALF });
+    const half = (side) => el('div', { className: `kusudama-half is-${side}` },
+      partyImg(side === 'left' ? PARTY_ART.kusudamaLeft : PARTY_ART.kusudamaRight));
     const drop = el('div', { className: 'kusudama-drop' }, banner);
     const kusudama = el('div', { className: 'kusudama' },
       el('div', { className: 'kusudama-string' }), drop, el('div', { className: 'kusudama-cord' }),
       half('left'), half('right'), el('div', { className: 'kusudama-cap' }));
-    const cracker = (side) => el('div', { className: `cracker is-${side}`, innerHTML: crackerSvg(side) },
+    const cracker = (side) => el('div', { className: `cracker is-${side}` }, partyImg(PARTY_ART.cracker),
       el('i', { className: 'cracker-flash' }), el('i', { className: 'cracker-muzzle' }));
-    const crackers = [cracker('left'), cracker('right')];
+    const crackers = { left: cracker('left'), right: cracker('right') };
     const confetti = el('div', { className: 'party-confetti' });
     const next = btn(label || 'つづきへ', null, 'btn party-next');
     next.hidden = true;
-    const party = el('div', { className: 'party', tabIndex: -1 }, kusudama, ...crackers, confetti, next);
+    const party = el('div', { className: 'party', tabIndex: -1 }, kusudama, crackers.left, crackers.right, confetti, next);
     party.setAttribute('role', 'dialog');
     party.setAttribute('aria-modal', 'true');
     party.setAttribute('aria-label', text);
@@ -661,9 +663,15 @@ export class UI {
     }
     if (motion) {
       this.spillConfetti(confetti, drop);
-      await wait(350);
-      for (const c of crackers) { this.fireCracker(c, confetti); await wait(160); }
-      await wait(1500); // 紙吹雪が舞うのを見せてからボタンを出す
+      await wait(450);
+      // クラッカーを撃つ順番と間隔（ミリ秒）。'both' は左右同時。行を足せば、もっと撃つ
+      const VOLLEYS = [['left', 0], ['right', 320], ['left', 320], ['right', 320], ['left', 280], ['right', 280], ['both', 420]];
+      for (const [side, gap] of VOLLEYS) {
+        await wait(gap);
+        if (side === 'both') { this.fireCracker(crackers.left, confetti, 52); this.fireCracker(crackers.right, confetti, 52); }
+        else this.fireCracker(crackers[side], confetti, 40);
+      }
+      await wait(1800); // 紙吹雪が舞うのを見せてからボタンを出す
     }
     next.hidden = false;
     if (motion) replay(next, 'pop-in');
@@ -685,56 +693,55 @@ export class UI {
 
   /**
    * 紙吹雪を1枚作る。x, y から dx, dy だけ飛び、そこから fall だけ落ちながら消える（単位は px）。
-   * 形（四角・丸・細長）と色（--party-1 ～ 5）はランダム。
+   * 絵は PARTY_ART.confetti から、出やすさに合わせてランダムに選ぶ。
    */
   confettiPiece(layer, { x, y, dx, dy, fall, drift, delay, dur }) {
-    const shape = ['', 'is-round', 'is-strip'][Math.floor(Math.random() * 3)];
-    const piece = el('i', { className: `confetti ${shape}` }, el('i'));
+    const [src, , size] = pickConfetti();
+    const piece = el('i', { className: 'confetti' }, partyImg(src));
     Object.assign(piece.style, { left: `${x}px`, top: `${y}px`, animationDelay: `${delay}s`, animationDuration: `${dur}s` });
     const vars = {
       '--dx': `${dx}px`, '--dy': `${dy}px`, '--fall': `${fall}px`, '--drift': `${drift}px`,
-      '--rot': `${rand(-540, 540)}deg`, '--flip': `${rand(0.35, 0.8)}s`, '--c': `var(--party-${1 + Math.floor(Math.random() * 5)})`,
+      '--rot': `${rand(-540, 540)}deg`, '--flip': `${rand(0.35, 0.8)}s`, '--s': `${size}cqw`,
     };
     for (const [k, v] of Object.entries(vars)) piece.style.setProperty(k, v);
     piece.addEventListener('animationend', (event) => { if (event.target === piece) piece.remove(); });
     layer.append(piece);
   }
 
-  /** くす玉が割れたとき：中から紙吹雪がこぼれて、ゆらゆら落ちる */
+  /** くす玉が割れたとき：中から紙吹雪がどっとこぼれて、ゆらゆら落ちる */
   spillConfetti(layer, drop) {
     const u = this.e.frame.clientWidth / 100; // 1cqw（枠の幅の1%）
     const o = this.framePoint(drop);
     const top = o.y - drop.offsetHeight / 2; // くす玉の中（割れ目の上の方）
-    for (let i = 0; i < 54; i++) {
+    for (let i = 0; i < 90; i++) {
       this.confettiPiece(layer, {
-        x: o.x + rand(-8, 8) * u, y: top + rand(6, 24) * u,
-        dx: rand(-26, 26) * u, dy: rand(-10, 2) * u, fall: rand(105, 150) * u, drift: rand(-12, 12) * u,
-        delay: rand(0, 0.7), dur: rand(2.6, 3.8),
+        x: o.x + rand(-9, 9) * u, y: top + rand(6, 24) * u,
+        dx: rand(-34, 34) * u, dy: rand(-12, 2) * u, fall: rand(105, 150) * u, drift: rand(-14, 14) * u,
+        delay: rand(0, 0.9), dur: rand(2.6, 3.9),
       });
     }
   }
 
-  /** クラッカーを鳴らす：口から、傾けた向き（CSS の --tilt）へ紙吹雪と紙テープを飛ばす */
-  fireCracker(cracker, layer) {
+  /** クラッカーを大砲のように1発撃つ：口から、傾けた向き（CSS の --tilt）へ count 枚の紙吹雪と紙テープを遠くまで飛ばす */
+  fireCracker(cracker, layer, count) {
     const u = this.e.frame.clientWidth / 100;
     const o = this.framePoint(cracker.querySelector('.cracker-muzzle'));
     const tilt = parseFloat(getComputedStyle(cracker).getPropertyValue('--tilt')) || 0;
-    cracker.classList.add('is-firing');
-    if (this.sfx) popSound(this.sfx, Math.min(1, this.config.popVolume));
-    for (let i = 0; i < 44; i++) {
-      const a = ((tilt - 90 + rand(-26, 26)) * Math.PI) / 180;
-      const d = rand(36, 88) * u;
+    replay(cracker, 'is-firing'); // 反動で縮み、口が光る（撃つたびに最初から）
+    if (this.sfx) cannonSound(this.sfx, Math.min(1, this.config.popVolume)); // バコン！
+    for (let i = 0; i < count; i++) {
+      const a = ((tilt - 90 + rand(-17, 17)) * Math.PI) / 180; // 狭い角度でまっすぐ
+      const d = rand(50, 112) * u;                              // 遠くまで
       this.confettiPiece(layer, {
-        x: o.x, y: o.y, dx: Math.cos(a) * d, dy: Math.sin(a) * d, fall: rand(45, 85) * u, drift: Math.cos(a) * d * 0.25,
-        delay: rand(0, 0.08), dur: rand(1.9, 2.8),
+        x: o.x, y: o.y, dx: Math.cos(a) * d, dy: Math.sin(a) * d, fall: rand(55, 100) * u, drift: Math.cos(a) * d * 0.25,
+        delay: rand(0, 0.06), dur: rand(2, 3),
       });
     }
-    for (let i = 0; i < 3; i++) {
-      const s = el('i', { className: 'streamer', innerHTML: STREAMER });
+    for (let i = 0; i < 2; i++) {
+      const s = el('i', { className: 'streamer' }, partyImg(PARTY_ART.streamers[Math.floor(Math.random() * PARTY_ART.streamers.length)]));
       Object.assign(s.style, { left: `${o.x}px`, top: `${o.y}px` });
-      s.style.setProperty('--a', `${tilt + rand(-20, 20)}deg`);
-      s.style.setProperty('--len', rand(0.8, 1.2).toFixed(2));
-      s.style.setProperty('--c', `var(--party-${1 + ((i * 2) % 5)})`);
+      s.style.setProperty('--a', `${tilt + rand(-16, 16)}deg`);
+      s.style.setProperty('--len', rand(0.9, 1.3).toFixed(2));
       s.addEventListener('animationend', () => s.remove());
       layer.append(s);
     }

@@ -458,18 +458,17 @@ button:focus-visible { outline: 3px solid #222; outline-offset: -4px; }
    お祝いの演出（パスワード正解のあと。scenario.js の celebrate）
    くす玉が下りて割れ、垂れ幕が下りる → 左右のクラッカーが鳴る → 「つづきへ」。js/ui.js の celebrate() が組み立てる。
    大きさと位置はゲーム枠の幅（cqw）で決めるので、どの画面幅でも同じ配置になる。
-   色を変えるときは、下の --party-* を書き換える。
+   くす玉・クラッカー・紙吹雪・紙テープの絵は assets/img/party/ の画像（js/ui.js の PARTY_ART）。
+   ひも・留め具・垂れ幕・軸は CSS で描いていて、色は下の --party-*（元の絵から取った色）。
    --------------------------------------------------------- */
 :root {
-  --party-1: #f27c86;        /* 紙吹雪・紙テープの色（1～5 をランダムに使う） */
-  --party-2: #ffc94d;
-  --party-3: #7fcdbb;
-  --party-4: #8fb5f2;
-  --party-5: #c9a0e8;
-  --party-ball: #ef8089;     /* くす玉の色・垂れ幕の縁・クラッカーの縞 */
-  --party-ball-dark: #d6606c;/* くす玉の影と割れ目・クラッカーの口 */
-  --party-gold: #f2c14e;     /* くす玉の帯とひも・垂れ幕の軸・クラッカーの地 */
-  --party-text: #c0394f;     /* 垂れ幕の文字 */
+  --party-line: #413736;     /* 線（元の絵の輪郭の色） */
+  --party-cord: #fc7070;     /* くす玉を吊るひも・引きひも（元の絵の文字の色） */
+  --party-tassel: #f8b4cb;   /* 引きひもの房 */
+  --party-wood: #92603d;     /* くす玉の留め具・垂れ幕の軸 */
+  --party-paper: #fffaf3;    /* 垂れ幕の紙 */
+  --party-edge: #fc7070;     /* 垂れ幕の縁 */
+  --party-text: #ec5d5d;     /* 垂れ幕の文字 */
 }
 /* 後ろの画面を白く覆って、演出を目立たせる */
 .party { position: absolute; inset: 0; z-index: 60; overflow: hidden; background: rgba(255, 255, 255, .94); animation: fade-in .3s ease-out; }
@@ -486,24 +485,17 @@ button:focus-visible { outline: 3px solid #222; outline-offset: -4px; }
   76% { transform: rotate(-3deg); }
   90% { transform: rotate(1.2deg); }
 }
-.kusudama-string { position: absolute; left: calc(50% - .4cqw); top: -2cqw; width: .8cqw; height: 12cqw; background: var(--party-gold); }
-.kusudama-cap { position: absolute; z-index: 3; left: calc(50% - 3.5cqw); top: 8.5cqw; width: 7cqw; height: 3.5cqw; border-radius: 1.2cqw 1.2cqw .6cqw .6cqw; background: var(--party-gold); }
+.kusudama-string { position: absolute; left: calc(50% - .4cqw); top: -2cqw; width: .8cqw; height: 12cqw; background: var(--party-cord); }
+.kusudama-cap { position: absolute; z-index: 3; left: calc(50% - 3.5cqw); top: 8.5cqw; width: 7cqw; height: 3.5cqw; border-radius: 1.2cqw 1.2cqw .6cqw .6cqw; background: var(--party-wood); border: .35cqw solid var(--party-line); }
 .kusudama-half { position: absolute; z-index: 2; top: 10cqw; width: 20cqw; height: 40cqw; transition: transform .55s cubic-bezier(.25, 1.6, .5, 1); }
 .kusudama-half.is-left { left: 0; transform-origin: 100% 0; }
 .kusudama-half.is-right { left: 20cqw; transform-origin: 0 0; }
-.kusudama-half svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.kusudama-half.is-right svg { transform: scaleX(-1); }
+.kusudama-half img { display: block; width: 100%; height: 100%; } /* 左右で別の絵（左ピンク・右オレンジ） */
 .is-open .kusudama-half.is-left { transform: rotate(34deg); }  /* 開く角度 */
 .is-open .kusudama-half.is-right { transform: rotate(-34deg); }
-.kb-shell { fill: var(--party-ball); }
-.kb-shade { fill: var(--party-ball-dark); opacity: .45; }
-.kb-band { fill: none; stroke: var(--party-gold); stroke-width: 3.2; }
-.kb-dot { fill: #fff; opacity: .9; }
-.kb-shine { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; opacity: .5; }
-.kb-rim { stroke: var(--party-ball-dark); stroke-width: 2.5; }
 /* 引きひもと房。割れたら落ちて消える */
-.kusudama-cord { position: absolute; z-index: 1; left: calc(50% - .3cqw); top: 49cqw; width: .6cqw; height: 8cqw; background: var(--party-gold); transition: opacity .3s, transform .4s ease-in; }
-.kusudama-cord::after { content: ""; position: absolute; left: -1.3cqw; bottom: -4cqw; width: 3.2cqw; height: 4.6cqw; border-radius: 40% 40% 25% 25%; background: var(--party-ball); }
+.kusudama-cord { position: absolute; z-index: 1; left: calc(50% - .3cqw); top: 49cqw; width: .6cqw; height: 8cqw; background: var(--party-cord); transition: opacity .3s, transform .4s ease-in; }
+.kusudama-cord::after { content: ""; position: absolute; left: -1.3cqw; bottom: -4cqw; width: 3.2cqw; height: 4.6cqw; border-radius: 40% 40% 25% 25%; background: var(--party-tassel); border: .3cqw solid var(--party-line); }
 .is-open .kusudama-cord { opacity: 0; transform: translateY(8cqw); }
 /* 垂れ幕：くす玉の中に隠しておき（.kusudama-drop の外にはみ出た分は見えない）、割れたら下へ滑り出る */
 .kusudama-drop { position: absolute; z-index: 1; top: 14cqw; left: -10cqw; right: -10cqw; height: 160cqw; overflow: hidden; display: flex; justify-content: center; pointer-events: none; }
@@ -511,41 +503,36 @@ button:focus-visible { outline: 3px solid #222; outline-offset: -4px; }
   position: relative; align-self: flex-start; padding: 6.5cqw 2.6cqw 5cqw; /* 上は、開いたくす玉の縁に文字がかからない余白 */
   writing-mode: vertical-rl; white-space: pre; /* 縦書き。\n で次の列（左側）へ */
   font-size: min(8cqw, calc(80cqw / var(--n, 9))); font-weight: 700; line-height: 1.5; letter-spacing: .12em;
-  color: var(--party-text); background: #fffdf8; border: .6cqw solid var(--party-ball); border-top: 0;
+  color: var(--party-text); background: var(--party-paper); border: .6cqw solid var(--party-edge); border-top: 0;
   box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .12);
   transform: translateY(calc(-100% - 3cqw));
   transition: transform 1s cubic-bezier(.35, 1.1, .55, 1) .1s;
 }
-.party-banner::after { content: ""; position: absolute; left: -1.8cqw; right: -1.8cqw; bottom: -1.4cqw; height: 2cqw; border-radius: 1cqw; background: var(--party-gold); } /* 下の軸 */
+.party-banner::after { content: ""; position: absolute; left: -1.8cqw; right: -1.8cqw; bottom: -1.4cqw; height: 2.2cqw; border-radius: 1.1cqw; background: var(--party-wood); border: .35cqw solid var(--party-line); } /* 下の軸 */
 .is-open .party-banner { transform: none; }
 
 /* クラッカー：左右の下の角から、中央の上へ向けて傾ける（--tilt が傾き。ui.js は紙吹雪をこの向きへ飛ばす） */
 .cracker { position: absolute; z-index: 1; bottom: 4cqw; width: 28cqw; aspect-ratio: 1; --tilt: 36deg; transform: rotate(var(--tilt)); animation: cracker-in .5s cubic-bezier(.3, 1.4, .6, 1) .15s both; }
 .cracker.is-left { left: -1cqw; }
 .cracker.is-right { right: -1cqw; --tilt: -36deg; }
-.cracker svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.cracker.is-right svg { transform: scaleX(-1); }
+.cracker img { display: block; width: 100%; height: 100%; transform: scaleX(var(--flip-x, 1)); }
+.cracker.is-right { --flip-x: -1; } /* 右のクラッカーは左の絵を反転 */
 @keyframes cracker-in { from { transform: translateY(40cqw) rotate(var(--tilt)); } }
-.cracker.is-firing { animation: cracker-fire .45s ease-out; } /* 鳴らした反動で少し縮む */
-@keyframes cracker-fire { 15% { transform: rotate(var(--tilt)) translateY(6%) scale(1.06, .9); } }
-.cr-cone { fill: var(--party-gold); }
-.cr-stripe { fill: none; stroke: var(--party-ball); stroke-width: 7; }
-.cr-rim { fill: var(--party-ball-dark); }
-.cr-hole { fill: #7b4049; }
+/* 撃った反動：絵だけを口の向きへ一瞬縮める（.cracker の登場の動きを邪魔しないよう、中の画像に付ける） */
+.cracker.is-firing img { animation: cracker-kick .3s ease-out; }
+@keyframes cracker-kick { 18% { transform: scaleX(var(--flip-x, 1)) translateY(9%) scale(1.08, .86); } }
 .cracker-muzzle { position: absolute; left: 50%; top: 24%; } /* 口の位置。紙吹雪はここから飛ぶ */
 .cracker-flash {
-  position: absolute; left: 50%; top: 24%; width: 26cqw; height: 26cqw; margin: -13cqw 0 0 -13cqw; border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle, rgba(255, 240, 180, .95) 0 16%, rgba(255, 205, 110, .45) 32%, transparent 62%);
+  position: absolute; left: 50%; top: 24%; width: 34cqw; height: 34cqw; margin: -17cqw 0 0 -17cqw; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 252, 238, .98) 0 14%, rgba(253, 190, 160, .5) 30%, transparent 62%);
 }
-.is-firing .cracker-flash { animation: cracker-flash .4s ease-out; }
+.is-firing .cracker-flash { animation: cracker-flash .35s ease-out; } /* バコン！の光 */
 @keyframes cracker-flash { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2); } }
 
-/* 紙吹雪：外側（.confetti）が飛ぶ・落ちる、内側（i）がひらひら回る。位置と飛ぶ量は ui.js が入れる */
+/* 紙吹雪：外側（.confetti）が飛ぶ・落ちる、内側（画像）がひらひら回る。位置・飛ぶ量・大きさ（--s）は ui.js が入れる */
 .party-confetti { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .confetti { position: absolute; animation: confetti-fly 2.4s linear both; }
-.confetti > i { position: absolute; left: -.9cqw; top: -.6cqw; width: 1.8cqw; height: 1.2cqw; background: var(--c); animation: confetti-flip var(--flip, .5s) linear infinite; }
-.confetti.is-round > i { left: -.7cqw; top: -.7cqw; width: 1.4cqw; height: 1.4cqw; border-radius: 50%; }
-.confetti.is-strip > i { left: -.4cqw; top: -1.3cqw; width: .8cqw; height: 2.6cqw; }
+.confetti > img { position: absolute; width: var(--s, 3cqw); height: var(--s, 3cqw); left: calc(var(--s, 3cqw) / -2); top: calc(var(--s, 3cqw) / -2); animation: confetti-flip var(--flip, .5s) linear infinite; }
 @keyframes confetti-fly {
   0% { opacity: 0; transform: none; animation-timing-function: cubic-bezier(.1, .75, .35, 1); }
   3% { opacity: 1; }
@@ -556,8 +543,7 @@ button:focus-visible { outline: 3px solid #222; outline-offset: -4px; }
 @keyframes confetti-flip { to { transform: rotate3d(1, .4, 0, 360deg); } }
 /* 紙テープ：根元を口に合わせ、伸びながら飛び出して、垂れ下がりながら消える */
 .streamer { position: absolute; width: 3cqw; height: 32cqw; margin: -32cqw 0 0 -1.5cqw; transform-origin: 50% 100%; animation: streamer 2.6s cubic-bezier(.2, .8, .3, 1) both; }
-.streamer svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.streamer path { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; }
+.streamer img { display: block; width: 100%; height: 100%; }
 @keyframes streamer {
   0% { transform: rotate(var(--a)) scale(.4, 0); }
   18% { transform: rotate(var(--a)) scale(1, var(--len)); animation-timing-function: ease-in; }

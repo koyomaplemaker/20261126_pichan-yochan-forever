@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><clipPath id="cone"><path d="M22,26.5 C40,29.5 60,29.5 78,26.5 L53.4,93 C52,96.6 48,96.6 46.6,93 Z"/></clipPath></defs><path d="M22,26.5 C40,29.5 60,29.5 78,26.5 L53.4,93 C52,96.6 48,96.6 46.6,93 Z" fill="#fef2e6"/>
+<g clip-path="url(#cone)" fill="none" stroke="#c3bce6" stroke-width="7.5"><path d="M10,52 L90,32 M10,73 L90,53 M10,94 L90,74"/></g>
+<circle cx="50" cy="62" r="7.8" fill="#fffaf4" stroke="#413736" stroke-width="1.2"/><g transform="translate(50 62.8) rotate(-8) scale(0.6) translate(0 -1.2)" fill="#f8b4cb"><path d="M0,0 C4.6,0 7.2,3.6 7.2,6.3 C7.2,8.7 5.2,9.6 3.3,9 C1.9,8.5 1,8.2 0,8.2 C-1,8.2 -1.9,8.5 -3.3,9 C-5.2,9.6 -7.2,8.7 -7.2,6.3 C-7.2,3.6 -4.6,0 0,0 Z"/><ellipse cx="-6.4" cy="-2.6" rx="2.2" ry="2.8" transform="rotate(-22 -6.4 -2.6)"/><ellipse cx="-2.3" cy="-6.2" rx="2.3" ry="3.0" transform="rotate(-6 -2.3 -6.2)"/><ellipse cx="2.3" cy="-6.2" rx="2.3" ry="3.0" transform="rotate(6 2.3 -6.2)"/><ellipse cx="6.4" cy="-2.6" rx="2.2" ry="2.8" transform="rotate(22 6.4 -2.6)"/></g>
+<path d="M22,26.5 C40,29.5 60,29.5 78,26.5 L53.4,93 C52,96.6 48,96.6 46.6,93 Z" fill="none" stroke="#413736" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="50" cy="26.5" rx="28.5" ry="7.2" fill="#fc7070" stroke="#413736" stroke-width="1.6"/>
+<ellipse cx="50" cy="26.8" rx="22" ry="4.2" fill="#413736"/>
+</svg>
